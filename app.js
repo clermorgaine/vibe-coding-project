@@ -25,7 +25,7 @@
 
   function validate(data) {
     if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
-      throw new Error('questions.json must contain a non-empty "questions" array.');
+      throw new Error('questions.js must contain a non-empty "questions" array.');
     }
     data.questions.forEach((q, i) => {
       if (typeof q.question !== 'string' || !Array.isArray(q.choices) || q.choices.length < 2) {
@@ -38,11 +38,12 @@
     return data;
   }
 
-  async function load() {
+  function load() {
     try {
-      const res = await fetch('questions.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error(`Could not load questions.json (HTTP ${res.status}).`);
-      quiz = validate(await res.json());
+      if (typeof QUIZ === 'undefined') {
+        throw new Error('Could not load questions.js. Check that it exists and has no syntax errors (see the browser console).');
+      }
+      quiz = validate(QUIZ);
       $('quiz-title').textContent = quiz.title || 'Quiz';
       document.title = quiz.title || 'Quiz';
       $('quiz-info').textContent = `${quiz.questions.length} questions`;
@@ -57,7 +58,13 @@
 
   function start() {
     const name = $('name').value.trim() || 'Student';
-    const questions = quiz.shuffleQuestions ? shuffle(quiz.questions) : quiz.questions;
+    const ordered = quiz.shuffleQuestions === false ? quiz.questions : shuffle(quiz.questions);
+    // Per-question display order of choices; indices still refer to the original "choices" array.
+    const questions = ordered.map((q) => {
+      const idx = q.choices.map((_, i) => i);
+      const doShuffle = (q.shuffleAnswers ?? quiz.shuffleAnswers) !== false;
+      return { ...q, order: doShuffle ? shuffle(idx) : idx };
+    });
     state = { name, questions, index: 0, score: 0, correct: 0, log: [] };
     show('question');
     renderQuestion();
@@ -75,14 +82,15 @@
 
     const box = $('choices');
     box.innerHTML = '';
-    q.choices.forEach((text, i) => {
+    q.order.forEach((i, pos) => {
+      const text = q.choices[i];
       const b = document.createElement('button');
       b.className = 'choice';
       b.dataset.index = i;
       const shape = document.createElement('span');
       shape.className = 'shape';
       shape.setAttribute('aria-hidden', 'true');
-      shape.textContent = SHAPES[i % SHAPES.length];
+      shape.textContent = SHAPES[pos % SHAPES.length];
       const label = document.createElement('span');
       label.textContent = text;
       b.append(shape, label);
@@ -130,9 +138,28 @@
 
     const fb = $('feedback');
     fb.className = 'feedback ' + (correct ? 'ok' : 'bad');
-    fb.textContent = correct
-      ? `Correct! +${points}`
+    fb.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'fb-head';
+    head.textContent = correct
+      ? `Correct! +${points} points`
       : choice === null ? "Time's up!" : 'Incorrect';
+    fb.appendChild(head);
+    if (!correct) {
+      const ans = document.createElement('div');
+      ans.textContent = `Correct answer: ${q.choices[q.answer]}`;
+      fb.appendChild(ans);
+    }
+    if (q.explanation) {
+      const ex = document.createElement('div');
+      ex.className = 'fb-explain';
+      ex.textContent = q.explanation;
+      fb.appendChild(ex);
+    }
+    const tot = document.createElement('div');
+    tot.className = 'fb-total';
+    tot.textContent = `Score so far: ${state.score} · ${state.correct}/${state.index + 1} correct`;
+    fb.appendChild(tot);
     fb.hidden = false;
 
     $('q-score').textContent = `${state.score} pts`;
@@ -156,21 +183,38 @@
     $('r-correct').textContent =
       `${state.correct} / ${total} correct (${Math.round((state.correct / total) * 100)}%)`;
 
-    const list = $('r-review');
-    list.innerHTML = '';
-    for (const { q, choice, correct, points } of state.log) {
-      const li = document.createElement('li');
-      const qEl = document.createElement('div');
-      qEl.className = 'q';
-      qEl.textContent = q.question;
-      const aEl = document.createElement('div');
-      aEl.className = correct ? 'ok' : 'bad';
-      aEl.textContent = correct
-        ? `✓ ${q.choices[q.answer]} (+${points})`
-        : `✗ ${choice === null ? 'No answer' : q.choices[choice]} — correct: ${q.choices[q.answer]}`;
-      li.append(qEl, aEl);
-      list.appendChild(li);
-    }
+    const body = $('r-review');
+    body.innerHTML = '';
+    let running = 0;
+    state.log.forEach(({ q, choice, correct, points }, n) => {
+      running += points;
+      const tr = document.createElement('tr');
+      const cells = [
+        String(n + 1),
+        null,
+        correct ? `+${points}` : '0',
+        String(running),
+      ];
+      cells.forEach((text, c) => {
+        const td = document.createElement('td');
+        if (c === 1) {
+          const qEl = document.createElement('div');
+          qEl.className = 'q';
+          qEl.textContent = q.question;
+          const aEl = document.createElement('div');
+          aEl.className = correct ? 'ok' : 'bad';
+          aEl.textContent = correct
+            ? `✓ ${q.choices[q.answer]}`
+            : `✗ ${choice === null ? 'No answer' : q.choices[choice]} (correct: ${q.choices[q.answer]})`;
+          td.append(qEl, aEl);
+        } else {
+          td.textContent = text;
+          td.className = 'num';
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
   }
 
   $('start-btn').addEventListener('click', start);

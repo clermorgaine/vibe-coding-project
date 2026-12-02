@@ -35,10 +35,14 @@
       <p id="r-name" class="r-name"></p>
       <div class="r-score"><span id="r-points"></span> points</div>
       <p id="r-correct"></p>
-      <ol id="r-review" class="review"></ol>
+      <table class="review">
+        <thead><tr><th>#</th><th>Question</th><th class="num">Points</th><th class="num">Total</th></tr></thead>
+        <tbody id="r-review"></tbody>
+      </table>
       <button id="again-btn" class="primary">Play again</button>
     </section>
   </main>
+  <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

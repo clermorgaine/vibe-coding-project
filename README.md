@@ -1,47 +1,48 @@
 # Quiz
 
-A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name, answer timed questions (faster correct answers earn more points), and see their score with a per-question review at the end.
+A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name and answer timed questions. Faster correct answers earn more points. After each question they get feedback, and at the end they see their total score with a breakdown for each question.
+
+## Running
+
+Double-click `index.html` to open it. No server is needed.
+
+To host it for students, enable **GitHub Pages** (Settings → Pages → deploy from branch, root folder). The quiz will be at `https://<user>.github.io/<repo>/`.
 
 ## Editing questions
 
-All content lives in `questions.json`:
+All content lives in `questions.js`. It is JSON with `const QUIZ =` in front and a `;` at the end. The app uses a `.js` file instead of `.json` because browsers allow a page opened from disk to load a script but not a JSON file.
 
-```json
-{
+```js
+const QUIZ = {
   "title": "General Knowledge Quiz",
   "timeLimit": 20,
-  "shuffleQuestions": false,
+  "shuffleQuestions": true,
+  "shuffleAnswers": true,
   "questions": [
     {
       "question": "Which planet is known as the Red Planet?",
       "choices": ["Venus", "Mars", "Jupiter", "Saturn"],
       "answer": 1,
+      "explanation": "Iron oxide on its surface gives Mars its reddish color.",
       "timeLimit": 15
     }
   ]
-}
+};
 ```
 
-- `answer` is the **0-based index** of the correct choice (`0` = first choice).
-- `choices` can have 2 or more entries (4 fits the layout best).
-- `timeLimit` (seconds) is optional, both quiz-wide and per question; default is 20.
-- `shuffleQuestions` (optional) randomizes question order for each attempt.
+| Field | Where | Meaning |
+|---|---|---|
+| `question`, `choices` | question | Required. Give 2 or more choices; 4 fits the layout best. |
+| `answer` | question | Required. The **0-based index** into `choices` as written, so `0` is the first choice. This stays correct even when the choices are shuffled. |
+| `explanation` | question | Optional. Shown in the feedback after the student answers. |
+| `timeLimit` | quiz or question | Optional, in seconds. The default is 20. |
+| `shuffleQuestions` | quiz | Optional. Randomizes question order on each attempt. The default is `true`. |
+| `shuffleAnswers` | quiz or question | Optional. Randomizes the order choices are displayed in. The default is `true`. Set it to `false` on a single question to keep a fixed order, such as True/False. |
 
-## Running
-
-It's a static site, but it must be served over HTTP (browsers block `fetch` of local files opened via `file://`).
-
-Locally:
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-To host it for students, enable **GitHub Pages** (Settings → Pages → deploy from branch, root folder). The quiz will be at `https://<user>.github.io/<repo>/`.
+If the page says "Quiz unavailable", `questions.js` has a syntax error, usually a missing comma or quote. The browser console (F12) shows the line.
 
 ## Scoring
 
 Correct answers earn 500–1000 points depending on speed; wrong or timed-out answers earn 0.
 
-Note: because everything runs in the browser, the answer key in `questions.json` is visible to anyone who opens dev tools. Fine for practice, not for graded exams.
+Because everything runs in the browser, anyone who opens dev tools can see the answer key in `questions.js`. That's fine for practice, but don't use it for graded tests.
