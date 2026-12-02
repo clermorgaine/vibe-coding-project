@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="start" class="screen">
+      <h1 id="quiz-title">Loading…</h1>
+      <p id="quiz-info"></p>
+      <label for="name">Your name</label>
+      <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="Enter your name">
+      <button id="start-btn" class="primary" disabled>Start</button>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section id="question" class="screen" hidden>
+      <header class="q-header">
+        <span id="q-count"></span>
+        <span id="q-score"></span>
+      </header>
+      <div class="timer-bar"><div id="timer-fill"></div></div>
+      <div id="timer-num" class="timer-num"></div>
+      <h2 id="q-text"></h2>
+      <div id="choices" class="choices"></div>
+      <div id="feedback" class="feedback" hidden></div>
+      <button id="next-btn" class="primary" hidden>Next</button>
+    </section>
+
+    <section id="results" class="screen" hidden>
+      <h1>Finished!</h1>
+      <p id="r-name" class="r-name"></p>
+      <div class="r-score"><span id="r-points"></span> points</div>
+      <p id="r-correct"></p>
+      <ol id="r-review" class="review"></ol>
+      <button id="again-btn" class="primary">Play again</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
