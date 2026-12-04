@@ -1,6 +1,6 @@
 # Quiz
 
-A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name and answer timed questions. Faster correct answers earn more points. After each question they get feedback, and at the end they see their total score with a breakdown for each question.
+A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name, choose which topics to cover, and answer timed questions. Faster correct answers earn more points. After each question they get feedback, and at the end they see their total score with a breakdown for each question.
 
 ## Running
 
@@ -20,6 +20,7 @@ const QUIZ = {
   "shuffleAnswers": true,
   "questions": [
     {
+      "topic": "Ch. 4: The Solar System",
       "question": "Which planet is known as the Red Planet?",
       "choices": ["Venus", "Mars", "Jupiter", "Saturn"],
       "answer": 1,
@@ -32,6 +33,7 @@ const QUIZ = {
 
 | Field | Where | Meaning |
 |---|---|---|
+| `topic` | question | Optional. Used to group questions, such as by textbook chapter. When the quiz has more than one topic, students choose topics with checkboxes before starting, and the results show a breakdown by topic. Topics are listed in the order they first appear in the file. Questions without a topic are grouped under "Other". |
 | `question`, `choices` | question | Required. Give 2 or more choices; 4 fits the layout best. |
 | `answer` | question | Required. The **0-based index** into `choices` as written, so `0` is the first choice. This stays correct even when the choices are shuffled. |
 | `explanation` | question | Optional. Shown in the feedback after the student answers. |
@@ -43,6 +45,6 @@ If the page says "Quiz unavailable", `questions.js` has a syntax error, usually 
 
 ## Scoring
 
-Correct answers earn 500–1000 points depending on speed; wrong or timed-out answers earn 0.
+Correct answers earn 500–1000 points depending on speed; wrong or timed-out answers earn 0. The results screen shows the total, a by-topic breakdown (correct, percentage, and points per topic), and a by-question review.
 
 Because everything runs in the browser, anyone who opens dev tools can see the answer key in `questions.js`. That's fine for practice, but don't use it for graded tests.

@@ -2,13 +2,17 @@
   const SHAPES = ['▲', '◆', '●', '■'];
   const MAX_POINTS = 1000;
   const DEFAULT_TIME = 20;
+  const NO_TOPIC = 'Other';
 
   const $ = (id) => document.getElementById(id);
-  const screens = { start: $('start'), question: $('question'), results: $('results') };
+  const screens = { start: $('start'), topics: $('topics'), question: $('question'), results: $('results') };
 
   let quiz = null;
   let state = null;
   let timer = null;
+  let topics = []; // [{ name, count }] in order of first appearance
+
+  const topicOf = (q) => (typeof q.topic === 'string' && q.topic.trim()) || NO_TOPIC;
 
   function show(name) {
     for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
@@ -31,6 +35,9 @@
       if (typeof q.question !== 'string' || !Array.isArray(q.choices) || q.choices.length < 2) {
         throw new Error(`Question ${i + 1} needs "question" text and at least 2 "choices".`);
       }
+      if (q.topic !== undefined && typeof q.topic !== 'string') {
+        throw new Error(`Question ${i + 1} has a "topic" that is not text.`);
+      }
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
         throw new Error(`Question ${i + 1} has an invalid "answer" index.`);
       }
@@ -47,6 +54,8 @@
       $('quiz-title').textContent = quiz.title || 'Quiz';
       document.title = quiz.title || 'Quiz';
       $('quiz-info').textContent = `${quiz.questions.length} questions`;
+      buildTopics();
+      $('start-btn').textContent = topics.length > 1 ? 'Next' : 'Start';
       $('start-btn').disabled = false;
       $('name').focus();
     } catch (err) {
@@ -56,9 +65,66 @@
     }
   }
 
+  function buildTopics() {
+    const counts = new Map();
+    for (const q of quiz.questions) counts.set(topicOf(q), (counts.get(topicOf(q)) || 0) + 1);
+    topics = [...counts].map(([name, count]) => ({ name, count }));
+
+    const list = $('topic-list');
+    list.innerHTML = '';
+    for (const t of topics) {
+      const row = document.createElement('label');
+      row.className = 'topic-row';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = true;
+      cb.value = t.name;
+      cb.addEventListener('change', updateTopicSummary);
+      const name = document.createElement('span');
+      name.className = 'topic-name';
+      name.textContent = t.name;
+      const count = document.createElement('span');
+      count.className = 'topic-count';
+      count.textContent = `${t.count} question${t.count === 1 ? '' : 's'}`;
+      row.append(cb, name, count);
+      list.appendChild(row);
+    }
+    updateTopicSummary();
+  }
+
+  const topicBoxes = () => [...$('topic-list').querySelectorAll('input[type=checkbox]')];
+  const selectedTopics = () => new Set(topicBoxes().filter((cb) => cb.checked).map((cb) => cb.value));
+
+  function updateTopicSummary() {
+    const boxes = topicBoxes();
+    const checked = boxes.filter((cb) => cb.checked).length;
+    const all = $('topic-all');
+    all.checked = checked === boxes.length;
+    all.indeterminate = checked > 0 && checked < boxes.length;
+
+    const sel = selectedTopics();
+    const n = quiz.questions.filter((q) => sel.has(topicOf(q))).length;
+    $('topic-summary').textContent = n === 0
+      ? 'Select at least one topic.'
+      : `${n} question${n === 1 ? '' : 's'} from ${checked} topic${checked === 1 ? '' : 's'}`;
+    $('go-btn').disabled = n === 0;
+  }
+
+  function toTopics() {
+    if (topics.length > 1) {
+      show('topics');
+      $('topic-all').focus();
+    } else {
+      start();
+    }
+  }
+
   function start() {
     const name = $('name').value.trim() || 'Student';
-    const ordered = quiz.shuffleQuestions === false ? quiz.questions : shuffle(quiz.questions);
+    const sel = selectedTopics();
+    const pool = topics.length > 1 ? quiz.questions.filter((q) => sel.has(topicOf(q))) : quiz.questions;
+    if (pool.length === 0) return;
+    const ordered = quiz.shuffleQuestions === false ? pool : shuffle(pool);
     // Per-question display order of choices; indices still refer to the original "choices" array.
     const questions = ordered.map((q) => {
       const idx = q.choices.map((_, i) => i);
@@ -76,6 +142,7 @@
 
     $('q-count').textContent = `Question ${state.index + 1} of ${state.questions.length}`;
     $('q-score').textContent = `${state.score} pts`;
+    $('q-topic').textContent = topics.length > 1 ? topicOf(q) : '';
     $('q-text').textContent = q.question;
     $('feedback').hidden = true;
     $('next-btn').hidden = true;
@@ -183,6 +250,8 @@
     $('r-correct').textContent =
       `${state.correct} / ${total} correct (${Math.round((state.correct / total) * 100)}%)`;
 
+    renderTopicBreakdown();
+
     const body = $('r-review');
     body.innerHTML = '';
     let running = 0;
@@ -217,12 +286,73 @@
     });
   }
 
-  $('start-btn').addEventListener('click', start);
+  function renderTopicBreakdown() {
+    const stats = new Map();
+    for (const { q, correct, points } of state.log) {
+      const t = topicOf(q);
+      const s = stats.get(t) || { total: 0, correct: 0, points: 0 };
+      s.total++;
+      if (correct) s.correct++;
+      s.points += points;
+      stats.set(t, s);
+    }
+    const wrap = $('r-topics-wrap');
+    wrap.hidden = stats.size < 2;
+    const body = $('r-topics');
+    body.innerHTML = '';
+    // Keep the same topic order as the selection screen.
+    for (const { name } of topics) {
+      const s = stats.get(name);
+      if (!s) continue;
+      const pct = Math.round((s.correct / s.total) * 100);
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.textContent = name;
+      const tdCorrect = document.createElement('td');
+      tdCorrect.className = 'num';
+      tdCorrect.textContent = `${s.correct} / ${s.total}`;
+      const tdPct = document.createElement('td');
+      const bar = document.createElement('div');
+      bar.className = 'pct';
+      const track = document.createElement('div');
+      track.className = 'pct-bar';
+      const fill = document.createElement('div');
+      fill.className = 'pct-fill' + (pct < 50 ? ' low' : pct < 75 ? ' mid' : '');
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+      const num = document.createElement('span');
+      num.className = 'pct-num';
+      num.textContent = `${pct}%`;
+      bar.append(track, num);
+      tdPct.appendChild(bar);
+      const tdPts = document.createElement('td');
+      tdPts.className = 'num';
+      tdPts.textContent = String(s.points);
+
+      tr.append(tdName, tdCorrect, tdPct, tdPts);
+      body.appendChild(tr);
+    }
+  }
+
+  $('start-btn').addEventListener('click', toTopics);
   $('name').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !$('start-btn').disabled) start();
+    if (e.key === 'Enter' && !$('start-btn').disabled) {
+      e.preventDefault();
+      toTopics();
+    }
   });
+  $('topic-all').addEventListener('change', (e) => {
+    for (const cb of topicBoxes()) cb.checked = e.target.checked;
+    updateTopicSummary();
+  });
+  $('back-btn').addEventListener('click', () => { show('start'); $('name').focus(); });
+  $('go-btn').addEventListener('click', start);
   $('next-btn').addEventListener('click', next);
-  $('again-btn').addEventListener('click', () => { show('start'); $('name').focus(); });
+  $('again-btn').addEventListener('click', () => {
+    if (topics.length > 1) toTopics();
+    else { show('start'); $('name').focus(); }
+  });
 
   load();
 })();

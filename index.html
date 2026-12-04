@@ -17,11 +17,29 @@
       <p id="error" class="error" hidden></p>
     </section>
 
+    <section id="topics" class="screen" hidden>
+      <h2>Choose topics</h2>
+      <fieldset class="topic-box">
+        <legend class="sr-only">Topics to include</legend>
+        <label class="topic-row topic-all">
+          <input type="checkbox" id="topic-all">
+          <span class="topic-name">Select all</span>
+        </label>
+        <div id="topic-list"></div>
+      </fieldset>
+      <p id="topic-summary" class="topic-summary"></p>
+      <div class="btn-row">
+        <button id="back-btn" class="secondary">Back</button>
+        <button id="go-btn" class="primary">Start quiz</button>
+      </div>
+    </section>
+
     <section id="question" class="screen" hidden>
       <header class="q-header">
         <span id="q-count"></span>
         <span id="q-score"></span>
       </header>
+      <div id="q-topic" class="q-topic"></div>
       <div class="timer-bar"><div id="timer-fill"></div></div>
       <div id="timer-num" class="timer-num"></div>
       <h2 id="q-text"></h2>
@@ -35,6 +53,14 @@
       <p id="r-name" class="r-name"></p>
       <div class="r-score"><span id="r-points"></span> points</div>
       <p id="r-correct"></p>
+      <div id="r-topics-wrap" hidden>
+        <h2 class="r-sub">By topic</h2>
+        <table class="review topic-table">
+          <thead><tr><th>Topic</th><th class="num">Correct</th><th class="pct-col">Score</th><th class="num">Points</th></tr></thead>
+          <tbody id="r-topics"></tbody>
+        </table>
+        <h2 class="r-sub">By question</h2>
+      </div>
       <table class="review">
         <thead><tr><th>#</th><th>Question</th><th class="num">Points</th><th class="num">Total</th></tr></thead>
         <tbody id="r-review"></tbody>
