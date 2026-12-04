@@ -48,6 +48,8 @@ If the page says "Quiz unavailable", `questions.js` has a syntax error, usually 
 Students choose a scoring mode on the first screen:
 
 - **Timed**: each question has a countdown (`timeLimit`). Correct answers earn 500–1000 points depending on speed, and wrong or timed-out answers earn 0.
-- **Untimed**: no countdown. The score is the number of questions answered correctly, and points aren't shown. The results screen shows the total, a by-topic breakdown (correct, percentage, and points per topic), and a by-question review.
+- **Untimed**: no countdown. The score is the number of questions answered correctly, and points aren't shown.
+
+The results screen shows the total, a by-topic breakdown (number correct and percentage per topic, plus points in timed mode), and a by-question review.
 
 Because everything runs in the browser, anyone who opens dev tools can see the answer key in `questions.js`. That's fine for practice, but don't use it for graded tests.
