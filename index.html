@@ -13,6 +13,17 @@
       <p id="quiz-info"></p>
       <label for="name">Your name</label>
       <input id="name" type="text" maxlength="30" autocomplete="off" placeholder="Enter your name">
+      <fieldset class="mode-box">
+        <legend>Scoring</legend>
+        <label class="mode-opt">
+          <input type="radio" name="mode" value="timed" checked>
+          <span><strong>Timed</strong><small>Countdown on each question. Faster correct answers earn more points.</small></span>
+        </label>
+        <label class="mode-opt">
+          <input type="radio" name="mode" value="untimed">
+          <span><strong>Untimed</strong><small>No clock. Score is the number of questions answered correctly.</small></span>
+        </label>
+      </fieldset>
       <button id="start-btn" class="primary" disabled>Start</button>
       <p id="error" class="error" hidden></p>
     </section>
@@ -40,8 +51,10 @@
         <span id="q-score"></span>
       </header>
       <div id="q-topic" class="q-topic"></div>
-      <div class="timer-bar"><div id="timer-fill"></div></div>
-      <div id="timer-num" class="timer-num"></div>
+      <div id="timer">
+        <div class="timer-bar"><div id="timer-fill"></div></div>
+        <div id="timer-num" class="timer-num"></div>
+      </div>
       <h2 id="q-text"></h2>
       <div id="choices" class="choices"></div>
       <div id="feedback" class="feedback" hidden></div>
@@ -51,18 +64,18 @@
     <section id="results" class="screen" hidden>
       <h1>Finished!</h1>
       <p id="r-name" class="r-name"></p>
-      <div class="r-score"><span id="r-points"></span> points</div>
+      <div class="r-score"><span id="r-points"></span> <span id="r-unit">points</span></div>
       <p id="r-correct"></p>
       <div id="r-topics-wrap" hidden>
         <h2 class="r-sub">By topic</h2>
         <table class="review topic-table">
-          <thead><tr><th>Topic</th><th class="num">Correct</th><th class="pct-col">Score</th><th class="num">Points</th></tr></thead>
+          <thead><tr><th>Topic</th><th class="num">Correct</th><th class="pct-col">Score</th><th class="num pts">Points</th></tr></thead>
           <tbody id="r-topics"></tbody>
         </table>
         <h2 class="r-sub">By question</h2>
       </div>
       <table class="review">
-        <thead><tr><th>#</th><th>Question</th><th class="num">Points</th><th class="num">Total</th></tr></thead>
+        <thead><tr><th>#</th><th>Question</th><th class="num pts">Points</th><th class="num pts">Total</th></tr></thead>
         <tbody id="r-review"></tbody>
       </table>
       <button id="again-btn" class="primary">Play again</button>

@@ -1,6 +1,6 @@
 # Quiz
 
-A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name, choose which topics to cover, and answer timed questions. Faster correct answers earn more points. After each question they get feedback, and at the end they see their total score with a breakdown for each question.
+A Kahoot-style multiple-choice quiz that runs in the browser. Students enter a name, choose timed or untimed scoring, pick which topics to cover, and answer the questions. In timed mode, faster correct answers earn more points. After each question they get feedback, and at the end they see their total score with a breakdown for each question.
 
 ## Running
 
@@ -37,7 +37,7 @@ const QUIZ = {
 | `question`, `choices` | question | Required. Give 2 or more choices; 4 fits the layout best. |
 | `answer` | question | Required. The **0-based index** into `choices` as written, so `0` is the first choice. This stays correct even when the choices are shuffled. |
 | `explanation` | question | Optional. Shown in the feedback after the student answers. |
-| `timeLimit` | quiz or question | Optional, in seconds. The default is 20. |
+| `timeLimit` | quiz or question | Optional, in seconds. The default is 20. Applies only in timed mode. |
 | `shuffleQuestions` | quiz | Optional. Randomizes question order on each attempt. The default is `true`. |
 | `shuffleAnswers` | quiz or question | Optional. Randomizes the order choices are displayed in. The default is `true`. Set it to `false` on a single question to keep a fixed order, such as True/False. |
 
@@ -45,6 +45,9 @@ If the page says "Quiz unavailable", `questions.js` has a syntax error, usually 
 
 ## Scoring
 
-Correct answers earn 500–1000 points depending on speed; wrong or timed-out answers earn 0. The results screen shows the total, a by-topic breakdown (correct, percentage, and points per topic), and a by-question review.
+Students choose a scoring mode on the first screen:
+
+- **Timed**: each question has a countdown (`timeLimit`). Correct answers earn 500–1000 points depending on speed, and wrong or timed-out answers earn 0.
+- **Untimed**: no countdown. The score is the number of questions answered correctly, and points aren't shown. The results screen shows the total, a by-topic breakdown (correct, percentage, and points per topic), and a by-question review.
 
 Because everything runs in the browser, anyone who opens dev tools can see the answer key in `questions.js`. That's fine for practice, but don't use it for graded tests.

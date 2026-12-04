@@ -40,6 +40,14 @@ input[type=text] {
   border-radius: 8px;
   text-align: center;
 }
+.mode-box { border: 2px solid #ddd; border-radius: 8px; padding: 8px 12px 12px; margin: 4px 0; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mode-box legend { font-weight: 600; padding: 0 6px; }
+.mode-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 2px solid #eee; border-radius: 8px; cursor: pointer; font-weight: 400 !important; }
+.mode-opt:has(input:checked) { border-color: var(--bg); background: #f4f0fa; }
+.mode-opt input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--bg); flex: none; cursor: pointer; }
+.mode-opt strong { display: block; font-size: 1.05rem; }
+.mode-opt small { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+@media (max-width: 520px) { .mode-box { grid-template-columns: 1fr; } }
 input[type=text]:focus { outline: none; border-color: var(--bg); }
 button { font: inherit; cursor: pointer; border: none; }
 button.primary {
@@ -113,7 +121,7 @@ button.secondary:active { transform: translateY(2px); box-shadow: 0 2px 0 #bbb; 
 #results { text-align: center; }
 .r-name { font-size: 1.2rem; color: var(--muted); margin: 0; }
 .r-score { font-size: 3rem; font-weight: 800; margin: 8px 0; }
-.r-score span { color: var(--bg); }
+#r-points { color: var(--bg); }
 .review { width: 100%; border-collapse: collapse; text-align: left; margin: 24px 0; }
 .review th { border-bottom: 2px solid #ddd; padding: 6px 8px; font-size: .9rem; color: var(--muted); }
 .review td { border-bottom: 1px solid #eee; padding: 8px; vertical-align: top; }
@@ -141,3 +149,4 @@ button.secondary:active { transform: translateY(2px); box-shadow: 0 2px 0 #bbb; 
   .pct { justify-content: flex-end; }
   .pct-col { text-align: right; }
 }
+.untimed .pts { display: none; }

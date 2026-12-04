@@ -131,7 +131,8 @@
       const doShuffle = (q.shuffleAnswers ?? quiz.shuffleAnswers) !== false;
       return { ...q, order: doShuffle ? shuffle(idx) : idx };
     });
-    state = { name, questions, index: 0, score: 0, correct: 0, log: [] };
+    const timed = document.querySelector('input[name=mode]:checked').value === 'timed';
+    state = { name, timed, questions, index: 0, score: 0, correct: 0, log: [] };
     show('question');
     renderQuestion();
   }
@@ -141,7 +142,7 @@
     const limit = q.timeLimit || quiz.timeLimit || DEFAULT_TIME;
 
     $('q-count').textContent = `Question ${state.index + 1} of ${state.questions.length}`;
-    $('q-score').textContent = `${state.score} pts`;
+    $('q-score').textContent = scoreLabel();
     $('q-topic').textContent = topics.length > 1 ? topicOf(q) : '';
     $('q-text').textContent = q.question;
     $('feedback').hidden = true;
@@ -169,6 +170,8 @@
     state.startedAt = startedAt;
     state.limit = limit;
     clearInterval(timer);
+    $('timer').hidden = !state.timed;
+    if (!state.timed) return;
     const tick = () => {
       const left = Math.max(0, limit - (performance.now() - startedAt) / 1000);
       $('timer-fill').style.width = `${(left / limit) * 100}%`;
@@ -187,7 +190,7 @@
     const elapsed = (performance.now() - state.startedAt) / 1000;
     const correct = choice === q.answer;
     // Kahoot-style: faster correct answers earn more, minimum half points.
-    const points = correct
+    const points = correct && state.timed
       ? Math.round(MAX_POINTS * (1 - Math.min(elapsed / state.limit, 1) / 2))
       : 0;
 
@@ -209,7 +212,7 @@
     const head = document.createElement('div');
     head.className = 'fb-head';
     head.textContent = correct
-      ? `Correct! +${points} points`
+      ? (state.timed ? `Correct! +${points} points` : 'Correct!')
       : choice === null ? "Time's up!" : 'Incorrect';
     fb.appendChild(head);
     if (!correct) {
@@ -225,15 +228,21 @@
     }
     const tot = document.createElement('div');
     tot.className = 'fb-total';
-    tot.textContent = `Score so far: ${state.score} · ${state.correct}/${state.index + 1} correct`;
+    tot.textContent = state.timed
+      ? `Score so far: ${state.score} · ${state.correct}/${state.index + 1} correct`
+      : `Score so far: ${state.correct}/${state.index + 1} correct`;
     fb.appendChild(tot);
     fb.hidden = false;
 
-    $('q-score').textContent = `${state.score} pts`;
+    $('q-score').textContent = scoreLabel();
     const last = state.index === state.questions.length - 1;
     $('next-btn').textContent = last ? 'See results' : 'Next';
     $('next-btn').hidden = false;
     $('next-btn').focus();
+  }
+
+  function scoreLabel() {
+    return state.timed ? `${state.score} pts` : `${state.correct} correct`;
   }
 
   function next() {
@@ -246,9 +255,17 @@
     show('results');
     const total = state.questions.length;
     $('r-name').textContent = state.name;
-    $('r-points').textContent = state.score;
-    $('r-correct').textContent =
-      `${state.correct} / ${total} correct (${Math.round((state.correct / total) * 100)}%)`;
+    const pct = Math.round((state.correct / total) * 100);
+    screens.results.classList.toggle('untimed', !state.timed);
+    if (state.timed) {
+      $('r-points').textContent = state.score;
+      $('r-unit').textContent = 'points';
+      $('r-correct').textContent = `${state.correct} / ${total} correct (${pct}%)`;
+    } else {
+      $('r-points').textContent = `${state.correct} / ${total}`;
+      $('r-unit').textContent = 'correct';
+      $('r-correct').textContent = `${pct}% · untimed`;
+    }
 
     renderTopicBreakdown();
 
@@ -278,7 +295,7 @@
           td.append(qEl, aEl);
         } else {
           td.textContent = text;
-          td.className = 'num';
+          td.className = c >= 2 ? 'num pts' : 'num';
         }
         tr.appendChild(td);
       });
@@ -327,7 +344,7 @@
       bar.append(track, num);
       tdPct.appendChild(bar);
       const tdPts = document.createElement('td');
-      tdPts.className = 'num';
+      tdPts.className = 'num pts';
       tdPts.textContent = String(s.points);
 
       tr.append(tdName, tdCorrect, tdPct, tdPts);
