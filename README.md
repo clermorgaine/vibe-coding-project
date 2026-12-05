@@ -8,6 +8,10 @@ Double-click `index.html` to open it. No server is needed.
 
 To host it for students, enable **GitHub Pages** (Settings → Pages → deploy from branch, root folder). The quiz will be at `https://<user>.github.io/<repo>/`.
 
+## Classic version
+
+`classic/` holds a frozen copy of the original version, with its own `questions.js` and no topic selection or untimed mode. The new version's start screen links to it, and it links back. Edit `classic/questions.js` to change its questions; the root `questions.js` only affects the new version.
+
 ## Editing questions
 
 All content lives in `questions.js`. It is JSON with `const QUIZ =` in front and a `;` at the end. The app uses a `.js` file instead of `.json` because browsers allow a page opened from disk to load a script but not a JSON file.
