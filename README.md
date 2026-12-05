@@ -10,11 +10,11 @@ To host it for students, enable **GitHub Pages** (Settings → Pages → deploy 
 
 ## Classic version
 
-`classic/` holds a frozen copy of the original version, with its own `questions.js` and no topic selection or untimed mode. The new version's start screen links to it, and it links back. Edit `classic/questions.js` to change its questions; the root `questions.js` only affects the new version.
+`classic/` holds a frozen copy of the original version, with its own `questions.js` and no topic selection or untimed mode. The new version's start screen links to it, and it links back. Edit `classic/questions.js` to change its questions; the root `questions-v2.js` only affects the new version.
 
 ## Editing questions
 
-All content lives in `questions.js`. It is JSON with `const QUIZ =` in front and a `;` at the end. The app uses a `.js` file instead of `.json` because browsers allow a page opened from disk to load a script but not a JSON file.
+All content lives in `questions-v2.js` (the classic version uses `classic/questions.js`). It is JSON with `const QUIZ =` in front and a `;` at the end. The app uses a `.js` file instead of `.json` because browsers allow a page opened from disk to load a script but not a JSON file.
 
 ```js
 const QUIZ = {
@@ -45,7 +45,7 @@ const QUIZ = {
 | `shuffleQuestions` | quiz | Optional. Randomizes question order on each attempt. The default is `true`. |
 | `shuffleAnswers` | quiz or question | Optional. Randomizes the order choices are displayed in. The default is `true`. Set it to `false` on a single question to keep a fixed order, such as True/False. |
 
-If the page says "Quiz unavailable", `questions.js` has a syntax error, usually a missing comma or quote. The browser console (F12) shows the line.
+If the page says "Quiz unavailable", the question file has a syntax error, usually a missing comma or quote. The browser console (F12) shows the line.
 
 ## Scoring
 
@@ -56,4 +56,8 @@ Students choose a scoring mode on the first screen:
 
 The results screen shows the total, a by-topic breakdown (number correct and percentage per topic, plus points in timed mode), and a by-question review.
 
-Because everything runs in the browser, anyone who opens dev tools can see the answer key in `questions.js`. That's fine for practice, but don't use it for graded tests.
+Because everything runs in the browser, anyone who opens dev tools can see the answer key in the question file. That's fine for practice, but don't use it for graded tests.
+
+## Browser caching
+
+Browsers can keep showing an old copy of the question file after it changes. Giving the file a new name (for example `questions-v3.js`) and updating the `<script src="...">` line in `index.html` forces every browser to load the new questions.

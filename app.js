@@ -29,7 +29,7 @@
 
   function validate(data) {
     if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
-      throw new Error('questions.js must contain a non-empty "questions" array.');
+      throw new Error('questions-v2.js must contain a non-empty "questions" array.');
     }
     data.questions.forEach((q, i) => {
       if (typeof q.question !== 'string' || !Array.isArray(q.choices) || q.choices.length < 2) {
@@ -48,7 +48,7 @@
   function load() {
     try {
       if (typeof QUIZ === 'undefined') {
-        throw new Error('Could not load questions.js. Check that it exists and has no syntax errors (see the browser console).');
+        throw new Error('Could not load questions-v2.js. Check that it exists and has no syntax errors (see the browser console).');
       }
       quiz = validate(QUIZ);
       $('quiz-title').textContent = quiz.title || 'Quiz';
